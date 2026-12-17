@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilies and a blue butterfly</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff2f8;--ink:#2a0c1a;--soft:#80405c;--pink:#b80e58;--blue:#1256c4}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#050505;--ink:#fff2f8;--soft:#b8a0aa;--pink:#fa62a8;--blue:#78deff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "JetBrains Mono",Consolas,monospace}
+main{min-height:100vh;display:flex;flex-wrap:wrap;gap:40px;align-items:center;justify-content:center;padding:24px}
+video{width:min(100%,50vh);aspect-ratio:9/16;background:#050505;border-radius:12px}
+section{max-width:25rem}
+h1{font-size:2rem;line-height:1.15;margin:0 0 12px}
+p{color:var(--soft);margin:0 0 20px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 24px;margin:0 0 24px}
+dt{color:var(--pink);font-weight:700}
+dt.b{color:var(--blue)}
+dd{margin:0}
+button,label{font:inherit;color:var(--ink);background:none;border:1px solid var(--soft);border-radius:6px;padding:8px 14px;margin:0 8px 8px 0;cursor:pointer;display:inline-block}
+button:focus-visible,label:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+input{position:absolute;opacity:0;width:1px;height:1px}
+#note{color:var(--pink)}
+</style>
+</head>
+<body>
+<main>
+  <video id="v" src="video/bouquet.mp4" muted playsinline preload="auto" aria-label="A rotating lily bouquet drawn in text characters, circled by a blue butterfly"></video>
+  <section>
+    <h1>Lilies and a blue butterfly</h1>
+    <p>A bouquet that gathers itself from dust, blooms and turns, drawn entirely in text with Python.</p>
+    <dl>
+      <dt>lily()</dt><dd>lilies</dd>
+      <dt>rose()</dt><dd>roses</dd>
+      <dt>leaf()</dt><dd>leaves</dd>
+      <dt>paper[]=</dt><dd>wrapping</dd>
+      <dt>bow()</dt><dd>ribbon</dd>
+      <dt class="b">fly()</dt><dd>butterfly</dd>
+    </dl>
+    <button id="toggle">Play</button>
+    <button id="replay">Replay intro</button>
+    <label>Choose video<input id="file" type="file" accept="video/*"></label>
+    <p id="note" role="status" hidden>No video found. Choose your exported MP4.</p>
+  </section>
+</main>
+<script>
+const v = document.getElementById('v'), toggle = document.getElementById('toggle'), note = document.getElementById('note');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const play = () => v.play().catch(() => {});
+
+v.addEventListener('loadeddata', () => { note.hidden = true; if (!calm) play(); });
+v.addEventListener('error', () => { note.hidden = false; });
+if (v.error) note.hidden = false;
+v.addEventListener('play', () => toggle.textContent = 'Pause');
+v.addEventListener('pause', () => toggle.textContent = 'Play');
+// The first 4 seconds are the intro; after that, repeat only the seamless loop.
+v.addEventListener('ended', () => { v.currentTime = v.duration > 4 ? 4 : 0; play(); });
+
+toggle.onclick = () => v.paused ? play() : v.pause();
+document.getElementById('replay').onclick = () => { v.currentTime = 0; play(); };
+document.getElementById('file').onchange = e => {
+  const f = e.target.files[0];
+  if (f) v.src = URL.createObjectURL(f);
+};
+</script>
+</body>
+</html>
